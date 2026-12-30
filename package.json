@@ -1,0 +1,12 @@
+{
+  "name": "mango-xe-cau",
+  "version": "1.0.0",
+  "description": "Công Trường Bé Mango — Game điều khiển xe múc, xe cẩu vui nhộn cho bé trên iPad và điện thoại.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Xe Cẩu Mango" />
+  <title>Công Trường Bé Mango 🥭🚜</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Quicksand', 'Nunito', 'SF Pro Rounded', 'Comic Sans MS', system-ui, -apple-system, sans-serif;
+      background: #87CEEB;
+      touch-action: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #6ec6ff 0%, #bae6fd 65%, #fef3c7 100%);
+    }
+
+    /* Top HUD Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border-bottom: 4px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.14);
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 3px 0 #c2410c, 0 4px 10px rgba(249, 115, 22, 0.3);
+      text-shadow: 0 1px 2px rgba(124, 45, 18, 0.4);
+      white-space: nowrap;
+    }
+
+    .pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn, .zone-btn, .icon-btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      border-radius: 999px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .mode-btn {
+      padding: 7px 14px;
+      font-size: 14px;
+      background: #ffffff;
+      color: #78350f;
+      box-shadow: 0 3px 0 #d6d3d1;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #451a03;
+      box-shadow: 0 3px 0 #b45309;
+      transform: translateY(-1px);
+    }
+
+    .mode-btn.active-crane {
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 3px 0 #9a3412;
+      transform: translateY(-1px);
+    }
+
+    .zone-btn {
+      padding: 6px 11px;
+      font-size: 13px;
+      background: #ffffff;
+      color: #334155;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    .zone-btn.active {
+      background: linear-gradient(180deg, #86efac, #22c55e);
+      color: #052e16;
+      box-shadow: 0 3px 0 #15803d;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 14px;
+      background: #ffffff;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+      box-shadow: inset 0 -2px 0 #fef08a;
+    }
+
+    .stat-pill.truck-pill {
+      color: #1d4ed8;
+      border-color: #93c5fd;
+      box-shadow: inset 0 -2px 0 #dbeafe;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      justify-content: center;
+      font-size: 17px;
+      background: #ffffff;
+      color: #334155;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    .mode-btn:active, .zone-btn:active, .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* Main Canvas Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    canvas#game {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    canvas#game:active {
+      cursor: grabbing;
+    }
+
+    .cheer-banner {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.7);
+      background: linear-gradient(135deg, #fef08a, #fbbf24, #f97316);
+      color: #ffffff;
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: clamp(18px, 3.2vw, 28px);
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(124, 45, 18, 0.45);
+      border: 4px solid #ffffff;
+      box-shadow: 0 10px 28px rgba(234, 88, 12, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      white-space: nowrap;
+      z-index: 6;
+    }
+
+    .cheer-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .hint-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.88);
+      color: #78350f;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      white-space: nowrap;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom Kid-Friendly Control Deck */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+      border-top: 5px solid #f59e0b;
+      box-shadow: 0 -4px 16px rgba(69, 26, 3, 0.25);
+      z-index: 10;
+    }
+
+    .ctrl-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kid-btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 900;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      touch-action: none;
+      position: relative;
+    }
+
+    .kid-btn .ico {
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1;
+    }
+
+    .kid-btn .lbl {
+      font-size: 12px;
+      line-height: 1.1;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-move {
+      width: clamp(58px, 11vw, 78px);
+      height: clamp(56px, 8.5vh, 68px);
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #713f12;
+      box-shadow: 0 5px 0 #ca8a04, 0 7px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-arm {
+      width: clamp(58px, 11vw, 78px);
+      height: clamp(56px, 8.5vh, 68px);
+      background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 100%);
+      color: #0c4a6e;
+      box-shadow: 0 5px 0 #0284c7, 0 7px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-action {
+      min-width: clamp(106px, 20vw, 156px);
+      height: clamp(60px, 9.2vh, 72px);
+      padding: 0 18px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(124, 45, 18, 0.5);
+      box-shadow: 0 6px 0 #9a3412, 0 8px 18px rgba(234, 88, 12, 0.4);
+    }
+
+    .btn-action.holding {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      box-shadow: 0 6px 0 #15803d, 0 8px 20px rgba(34, 197, 94, 0.45);
+    }
+
+    .btn-action.ready-dump {
+      animation: pulseGlow 0.9s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      from { filter: brightness(1); transform: scale(1); }
+      to { filter: brightness(1.12); transform: scale(1.04); }
+    }
+
+    .btn-fun {
+      width: clamp(54px, 10vw, 72px);
+      height: clamp(56px, 8.5vh, 68px);
+      background: linear-gradient(180deg, #f9a8d4 0%, #ec4899 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(131, 24, 67, 0.4);
+      box-shadow: 0 5px 0 #be185d, 0 7px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-spawn {
+      width: clamp(58px, 10vw, 78px);
+      height: clamp(56px, 8.5vh, 68px);
+      background: linear-gradient(180deg, #d8b4fe 0%, #a855f7 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(88, 28, 135, 0.4);
+      box-shadow: 0 5px 0 #7e22ce, 0 7px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .kid-btn.pressed, .kid-btn:active {
+      transform: translateY(4px) !important;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3) !important;
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        padding: 6px 8px;
+        gap: 5px;
+      }
+      .brand {
+        font-size: 13px;
+        padding: 5px 10px;
+      }
+      .mode-btn {
+        padding: 5px 10px;
+        font-size: 12px;
+      }
+      .zone-btn {
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      .stat-pill {
+        padding: 4px 8px;
+        font-size: 12px;
+      }
+      .controls {
+        padding: 8px 8px 10px;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .kid-btn .lbl {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">🥭 Công Trường Bé Mango</div>
+
+      <div class="pill-group" role="group" aria-label="Chọn xe">
+        <button id="btnExcavator" class="mode-btn active" type="button">🚜 Xe Múc</button>
+        <button id="btnCrane" class="mode-btn" type="button">🏗️ Xe Cẩu</button>
+      </div>
+
+      <div class="pill-group" role="group" aria-label="Chọn khu vực">
+        <button class="zone-btn active" data-zone="sand" type="button">🏖️ Bãi Cát</button>
+        <button class="zone-btn" data-zone="castle" type="button">🧱 Lâu Đài</button>
+        <button class="zone-btn" data-zone="mango" type="button">🥭 Vườn Xoài</button>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-pill" title="Tổng số món Mango đã chở">⭐ <span id="scoreVal">0</span></div>
+        <div class="stat-pill truck-pill" title="Thùng xe ben">🚚 <span id="truckVal">0</span>/5</div>
+        <button id="btnSound" class="icon-btn" type="button" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="game"></canvas>
+      <div id="cheerBanner" class="cheer-banner">🎉 Giỏi quá Bé Mango ơi! 🥭</div>
+      <div id="hintPill" class="hint-pill">👆 Chạm &amp; kéo cần múc hoặc bấm nút bên dưới để múc đồ bỏ vào xe ben!</div>
+    </main>
+
+    <footer class="controls">
+      <div class="ctrl-cluster">
+        <button id="btnLeft" class="kid-btn btn-move" type="button">
+          <span class="ico">◀️</span>
+          <span class="lbl">Lùi</span>
+        </button>
+        <button id="btnRight" class="kid-btn btn-move" type="button">
+          <span class="ico">▶️</span>
+          <span class="lbl">Tiến</span>
+        </button>
+      </div>
+
+      <div class="ctrl-cluster">
+        <button id="btnAction" class="kid-btn btn-action" type="button">
+          <span id="actionIco" class="ico">🥄</span>
+          <span id="actionLbl" class="lbl">MÚC ĐỒ!</span>
+        </button>
+      </div>
+
+      <div class="ctrl-cluster">
+        <button id="btnUp" class="kid-btn btn-arm" type="button">
+          <span class="ico">⬆️</span>
+          <span class="lbl">Lên</span>
+        </button>
+        <button id="btnDown" class="kid-btn btn-arm" type="button">
+          <span class="ico">⬇️</span>
+          <span class="lbl">Xuống</span>
+        </button>
+        <button id="btnHonk" class="kid-btn btn-fun" type="button">
+          <span class="ico">📣</span>
+          <span class="lbl">Còi xe</span>
+        </button>
+        <button id="btnSpawn" class="kid-btn btn-spawn" type="button">
+          <span class="ico">✨</span>
+          <span class="lbl">Thêm đồ</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+
+      // UI Elements
+      const btnExcavator = document.getElementById('btnExcavator');
+      const btnCrane = document.getElementById('btnCrane');
+      const zoneBtns = Array.from(document.querySelectorAll('.zone-btn'));
+      const scoreVal = document.getElementById('scoreVal');
+      const truckVal = document.getElementById('truckVal');
+      const btnSound = document.getElementById('btnSound');
+      const cheerBanner = document.getElementById('cheerBanner');
+      const hintPill = document.getElementById('hintPill');
+      const btnAction = document.getElementById('btnAction');
+      const actionIco = document.getElementById('actionIco');
+      const actionLbl = document.getElementById('actionLbl');
+
+      // Logical World Dimensions (fixed height, responsive width)
+      const WORLD_H = 560;
+      const GROUND_Y = 474;
+      let worldW = 1000;
+      let scale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      // Saved star count for Bé Mango
+      let totalScore = 0;
+      try {
+        totalScore = parseInt(localStorage.getItem('mango_stars_v1') || '0', 10) || 0;
+      } catch (_) {}
+      scoreVal.textContent = totalScore;
+
+      // Game State
+      let vehicleMode = 'excavator'; // 'excavator' | 'crane'
+      let currentZone = 'sand';      // 'sand' | 'castle' | 'mango'
+      let soundEnabled = true;
+      let time = 0;
+      let hintTimer = 10;
+
+      const CHEERS = [
+        '🎉 Giỏi quá Bé Mango ơi! 🥭',
+        '⭐ Siêu tài xế Mango! 🚜',
+        '🥳 Tuyệt vời quá Mango! 🏗️',
+        '🥭 Hoan hô Bé Mango! 🚚',
+        '🌟 Bé Mango múc siêu đỉnh! ✨'
+      ];
+      let cheerTimeout = null;
+
+      // Cute Web Audio Synthesizer
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', vol = 0.14, slideTo = null, delay = 0) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime + delay;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playHonk() {
+        // Cheerful double truck honk "Bíp-Bíp!"
+        playTone(420, 0.14, 'sawtooth', 0.08, 435, 0);
+        playTone(530, 0.14, 'triangle', 0.09, 545, 0);
+        playTone(420, 0.22, 'sawtooth', 0.08, 410, 0.18);
+        playTone(530, 0.22, 'triangle', 0.09, 520, 0.18);
+      }
+
+      function playScoop() {
+        playTone(150, 0.18, 'triangle', 0.14, 280, 0);
+        playTone(260, 0.12, 'sine', 0.1, 420, 0.08);
+      }
+
+      function playDump() {
+        playTone(340, 0.16, 'sine', 0.12, 160, 0);
+        playTone(240, 0.12, 'triangle', 0.08, 120, 0.07);
+      }
+
+      function playClank(closing) {
+        if (closing) {
+          playTone(260, 0.1, 'square', 0.07, 460, 0);
+          playTone(520, 0.09, 'triangle', 0.09, 640, 0.05);
+        } else {
+          playTone(480, 0.1, 'sine', 0.09, 240, 0);
+        }
+      }
+
+      function playBounce(intensity = 1) {
+        const vol = Math.min(0.11, 0.04 + intensity * 0.05);
+        playTone(180 + Math.random() * 90, 0.08, 'sine', vol, 95, 0);
+      }
+
+      const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      function playScoreNote(idx) {
+        const f = PENTATONIC[idx % PENTATONIC.length];
+        playTone(f, 0.22, 'triangle', 0.15, f * 1.02, 0);
+        playTone(f * 2, 0.15, 'sine', 0.06, null, 0.03);
+      }
+
+      function playFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((n, i) => {
+          playTone(n, 0.28, 'triangle', 0.14, null, i * 0.09);
+          playTone(n * 0.5, 0.24, 'sine', 0.08, null, i * 0.09);
+        });
+      }
+
+      function playSparkle() {
+        playTone(740, 0.12, 'sine', 0.09, 1180, 0);
+        playTone(980, 0.14, 'sine', 0.08, 1480, 0.07);
+      }
+
+      let lastEngineTick = 0;
+      function playEngineTick() {
+        if (time - lastEngineTick < 0.11) return;
+        lastEngineTick = time;
+        playTone(78 + Math.random() * 16, 0.07, 'triangle', 0.045, 62, 0);
+      }
+
+      // Visual Particles & Floating Text
+      const particles = [];
+      const popups = [];
+
+      function spawnParticles(x, y, count, colors, speed = 120, gravity = 280, size = 6) {
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * Math.random() - Math.PI * 0.1 + (Math.random() - 0.5) * Math.PI;
+          const spd = speed * (0.4 + Math.random() * 0.8);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            color: colors[i % colors.length],
+            size: size * (0.6 + Math.random() * 0.7),
+            life: 0.6 + Math.random() * 0.6,
+            maxLife: 1.2,
+            gravity,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 8,
+            shape: Math.random() > 0.45 ? 'circle' : 'rect'
+          });
+        }
+      }
+
+      function spawnPopup(x, y, text, color = '#f59e0b') {
+        popups.push({ x, y, text, color, life: 1.15, maxLife: 1.15 });
+      }
+
+      function speakVietnamese(text) {
+        if (!soundEnabled || typeof window.speechSynthesis === 'undefined') return;
+        try {
+          const clean = text.replace(/[^\p{L}\p{N}\s!.,?]/gu, '').trim();
+          if (!clean) return;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = 'vi-VN';
+          utter.rate = 1.02;
+          utter.pitch = 1.18;
+          const voices = window.speechSynthesis.getVoices();
+          const viVoice = voices.find(v => (v.lang || '').toLowerCase().startsWith('vi'));
+          if (viVoice) utter.voice = viVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }
+
+      function showCheer(msg) {
+        const text = msg || CHEERS[Math.floor(Math.random() * CHEERS.length)];
+        cheerBanner.textContent = text;
+        cheerBanner.classList.add('show');
+        speakVietnamese(text);
+        clearTimeout(cheerTimeout);
+        cheerTimeout = setTimeout(() => {
+          cheerBanner.classList.remove('show');
+        }, 2300);
+      }
+
+      // Interactive Background Objects
+      const sun = { x: 110, y: 78, r: 38, spinBoost: 0, happyTimer: 0 };
+      const clouds = [
+        { x: 240, y: 72, s: 1.0, speed: 12, bounce: 0 },
+        { x: 560, y: 58, s: 0.85, speed: 9, bounce: 0 },
+        { x: 840, y: 92, s: 1.1, speed: 14, bounce: 0 }
+      ];
+
+      // Excavator State (Xe Múc)
+      const exc = {
+        x: 180,
+        vx: 0,
+        trackPhase: 0,
+        bounce: 0,
+        // Bucket target relative to shoulder
+        targetDx: 165,
+        targetDy: 10,
+        bucketX: 350,
+        bucketY: 360,
+        elbowX: 280,
+        elbowY: 280,
+        curl: 0.15,       // 0 = open/dump, 1 = curled/holding
+        targetCurl: 0.15,
+        scoopAnim: 0,
+        held: [],
+        L1: 148,
+        L2: 128
+      };
+
+      // Crane State (Xe Cẩu)
+      const crane = {
+        x: 210,
+        vx: 0,
+        wheelPhase: 0,
+        bounce: 0,
+        boomDx: 155,
+        boomTipY: 84,
+        cableLen: 195,
+        swingAngle: 0,
+        swingVel: 0,
+        clawX: 365,
+        clawY: 279,
+        clawOpen: 1,       // 1 = open, 0 = closed
+        targetClawOpen: 1,
+        held: []
+      };
+
+      // Dump Truck State (Xe Ben)
+      const TRUCK_PALETTES = [
+        { cab: '#3b82f6', cabDark: '#1d4ed8', bed: '#f97316', bedDark: '#c2410c' },
+        { cab: '#ef4444', cabDark: '#b91c1c', bed: '#facc15', bedDark: '#ca8a04' },
+        { cab: '#10b981', cabDark: '#047857', bed: '#fb923c', bedDark: '#c2410c' },
+        { cab: '#8b5cf6', cabDark: '#6d28d9', bed: '#fbbf24', bedDark: '#d97706' }
+      ];
+      const truck = {
+        x: 830,
+        targetX: 830,
+        state: 'parked', // 'parked' | 'leaving' | 'arriving'
+        stateTimer: 0,
+        wheelPhase: 0,
+        bounce: 0,
+        paletteIdx: 0,
+        loadCount: 0,
+        capacity: 5
+      };
+
+      function getTruckBedRect() {
+        return {
+          left: truck.x - 102,
+          right: truck.x + 14,
+          top: GROUND_Y - 102,
+          floorY: GROUND_Y - 46
+        };
+      }
+
+      // Items / Toys / Dirt / Mangoes
+      const items = [];
+      let nextItemId = 1;
+
+      const ZONE_TEMPLATES = {
+        sand: [
+          { kind: 'sand', r: 19, color: '#eab308', accent: '#ca8a04', label: 'Cát vàng' },
+          { kind: 'sand', r: 17, color: '#f59e0b', accent: '#b45309', label: 'Cát mịn' },
+          { kind: 'rock', r: 21, color: '#94a3b8', accent: '#64748b', label: 'Đá cuội' },
+          { kind: 'rock', r: 18, color: '#a8a29e', accent: '#78716c', label: 'Đá tròn' },
+          { kind: 'gem', r: 18, color: '#38bdf8', accent: '#0284c7', label: 'Đá quý' },
+          { kind: 'mango', r: 21, color: '#fb923c', accent: '#ea580c', label: 'Xoài Mango' }
+        ],
+        castle: [
+          { kind: 'block', r: 21, color: '#ef4444', accent: '#b91c1c', label: 'Khối đỏ' },
+          { kind: 'block', r: 21, color: '#3b82f6', accent: '#1d4ed8', label: 'Khối xanh' },
+          { kind: 'block', r: 21, color: '#22c55e', accent: '#15803d', label: 'Khối lá' },
+          { kind: 'block', r: 21, color: '#a855f7', accent: '#7e22ce', label: 'Khối tím' },
+          { kind: 'duck', r: 20, color: '#fde047', accent: '#f59e0b', label: 'Vịt vàng' },
+          { kind: 'star', r: 20, color: '#fbbf24', accent: '#d97706', label: 'Ngôi sao' }
+        ],
+        mango: [
+          { kind: 'mango', r: 22, color: '#fbbf24', accent: '#f97316', label: 'Xoài chín' },
+          { kind: 'mango', r: 20, color: '#f59e0b', accent: '#ea580c', label: 'Xoài ngọt' },
+          { kind: 'watermelon', r: 23, color: '#16a34a', accent: '#14532d', label: 'Dưa hấu' },
+          { kind: 'pineapple', r: 22, color: '#eab308', accent: '#a16207', label: 'Trái dứa' },
+          { kind: 'gift', r: 22, color: '#ec4899', accent: '#be185d', label: 'Hộp quà' },
+          { kind: 'star', r: 19, color: '#fde047', accent: '#ca8a04', label: 'Sao vàng' }
+        ]
+      };
+
+      function spawnZoneItems(count = 10, dropFromSky = false) {
+        const list = ZONE_TEMPLATES[currentZone] || ZONE_TEMPLATES.sand;
+        const maxSpawnX = Math.max(360, truck.targetX - 210);
+        const minSpawnX = Math.min(260, maxSpawnX - 160);
+        for (let i = 0; i < count; i++) {
+          const tpl = list[Math.floor(Math.random() * list.length)];
+          const x = minSpawnX + Math.random() * Math.max(120, maxSpawnX - minSpawnX);
+          const y = dropFromSky
+            ? 50 - Math.random() * 140
+            : GROUND_Y - tpl.r - 20 - Math.random() * 120;
+          items.push({
+            id: nextItemId++,
+            kind: tpl.kind,
+            r: tpl.r,
+            color: tpl.color,
+            accent: tpl.accent,
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 40,
+            vy: dropFromSky ? 40 + Math.random() * 60 : 0,
+            rot: (Math.random() - 0.5) * 0.6,
+            vrot: (Math.random() - 0.5) * 2,
+            heldBy: null, // null | 'excavator' | 'crane'
+            holdOffX: 0,
+            holdOffY: 0,
+            inTruck: false,
+            truckOffX: 0,
+            truckOffY: 0,
+            counted: false
+          });
+        }
+        // Keep max active ground items reasonable so canvas stays tidy
+        const loose = items.filter(it => !it.inTruck && !it.heldBy);
+        if (loose.length > 26) {
+          const toRemove = loose.length - 26;
+          for (let r = 0; r < toRemove; r++) {
+            const idx = items.indexOf(loose[r]);
+            if (idx >= 0) items.splice(idx, 1);
+          }
+        }
+      }
+
+      // Input State (Buttons, Keyboard, Touch/Mouse Drag)
+      const input = {
+        left: false,
+        right: false,
+        up: false,
+        down: false
+      };
+
+      const pointer = {
+        active: false,
+        id: null,
+        x: 0,
+        y: 0,
+        startX: 0,
+        startY: 0,
+        startTime: 0,
+        moved: false
+      };
+
+      function screenToWorld(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = clientX - rect.left;
+        const cy = clientY - rect.top;
+        return {
+          x: (cx - offsetX) / scale,
+          y: (cy - offsetY) / scale
+        };
+      }
+
+      function resizeCanvas() {
+        const stage = canvas.parentElement;
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const aspect = w / Math.max(1, h);
+        worldW = Math.max(760, Math.min(1180, Math.round(WORLD_H * aspect)));
+        scale = Math.min(w / worldW, h / WORLD_H);
+        offsetX = (w - worldW * scale) * 0.5;
+        offsetY = (h - WORLD_H * scale) * 0.5;
+
+        const newTruckTargetX = worldW - 142;
+        if (truck.state === 'parked') {
+          truck.x = newTruckTargetX;
+        }
+        truck.targetX = newTruckTargetX;
+
+        // Clamp vehicle positions inside new width
+        exc.x = Math.max(80, Math.min(truck.targetX - 245, exc.x));
+        crane.x = Math.max(70, Math.min(truck.targetX - 210, crane.x));
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+      }
+
+      // Excavator Inverse Kinematics (2-bone analytic IK)
+      function updateExcavatorIK() {
+        const sx = exc.x + 26;
+        const sy = GROUND_Y - 68 + exc.bounce;
+        const L1 = exc.L1;
+        const L2 = exc.L2;
+
+        // Keep bucket above ground and inside reachable circle
+        let dx = exc.targetDx;
+        let dy = exc.targetDy;
+        if (sy + dy > GROUND_Y - 14) dy = (GROUND_Y - 14) - sy;
+        if (sy + dy < 72) dy = 72 - sy;
+        dx = Math.max(55, Math.min(L1 + L2 - 12, dx));
+
+        let dist = Math.hypot(dx, dy);
+        const maxDist = L1 + L2 - 8;
+        const minDist = 60;
+        if (dist > maxDist) {
+          dx = (dx / dist) * maxDist;
+          dy = (dy / dist) * maxDist;
+          dist = maxDist;
+        } else if (dist < minDist) {
+          dx = (dx / dist) * minDist;
+          dy = (dy / dist) * minDist;
+          dist = minDist;
+        }
+
+        exc.targetDx = dx;
+        exc.targetDy = dy;
+
+        const baseAngle = Math.atan2(dy, dx);
+        const cosA = Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)));
+        const angleA = Math.acos(cosA);
+        // Elbow bends UPWARD (smaller Y)
+        const shoulderAngle = baseAngle - angleA;
+
+        exc.elbowX = sx + Math.cos(shoulderAngle) * L1;
+        exc.elbowY = sy + Math.sin(shoulderAngle) * L1;
+        exc.bucketX = sx + dx;
+        exc.bucketY = sy + dy;
+      }
+
+      // Action Handlers (Scoop/Dump & Grab/Drop)
+      function doExcavatorAction() {
+        ensureAudio();
+        hintTimer = 0;
+
+        if (exc.held.length > 0) {
+          // Dump held items!
+          exc.targetCurl = 0;
+          playDump();
+          const dumpX = exc.bucketX + 12;
+          const dumpY = exc.bucketY + 12;
+          spawnParticles(dumpX, dumpY, 10, ['#fde047', '#fb923c', '#ffffff'], 90, 260, 5);
+          exc.held.forEach((it, idx) => {
+            it.heldBy = null;
+            it.x = dumpX + (idx - (exc.held.length - 1) * 0.5) * 14;
+            it.y = dumpY + idx * 4;
+            it.vx = 35 + (Math.random() - 0.5) * 45;
+            it.vy = 25 + Math.random() * 40;
+            it.vrot = (Math.random() - 0.5) * 6;
+          });
+          exc.held = [];
+          updateActionButtonUI();
+          return;
+        }
+
+        // Scoop nearby items!
+        exc.scoopAnim = 0.34;
+        exc.targetCurl = 1;
+        playScoop();
+
+        // Find up to 4 closest unheld, non-truck items near the bucket
+        const candidates = items
+          .filter(it => !it.heldBy && !it.inTruck)
+          .map(it => ({ it, d: Math.hypot(it.x - (exc.bucketX + 10), it.y - (exc.bucketY + 14)) }))
+          .filter(o => o.d < 88)
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 4);
+
+        if (candidates.length > 0) {
+          candidates.forEach(({ it }, idx) => {
+            it.heldBy = 'excavator';
+            it.holdOffX = -10 + (idx % 2) * 18 + (Math.random() - 0.5) * 6;
+            it.holdOffY = -4 - Math.floor(idx / 2) * 14;
+            exc.held.push(it);
+          });
+          spawnParticles(exc.bucketX + 10, exc.bucketY + 10, 12, ['#fbbf24', '#fef08a', '#f97316'], 110, 220, 5);
+          spawnPopup(exc.bucketX + 10, exc.bucketY - 26, `Múc ${candidates.length}! 🥄`, '#ea580c');
+          // Lift bucket slightly so kids immediately feel the lift!
+          exc.targetDy = Math.max(-135, exc.targetDy - 42);
+        } else {
+          // Fun dirt puff even when scooping empty ground
+          spawnParticles(exc.bucketX + 10, exc.bucketY + 14, 10, ['#d97706', '#f59e0b', '#fde68a'], 95, 250, 5);
+          // Relax curl slightly back to ready after empty scoop
+          setTimeout(() => {
+            if (exc.held.length === 0) exc.targetCurl = 0.2;
+          }, 360);
+        }
+        updateActionButtonUI();
+      }
+
+      function doCraneAction() {
+        ensureAudio();
+        hintTimer = 0;
+
+        if (crane.held.length > 0) {
+          // Drop!
+          crane.targetClawOpen = 1;
+          playClank(false);
+          crane.held.forEach((it, idx) => {
+            it.heldBy = null;
+            it.vx = crane.vx * 0.25 + crane.swingVel * 80 + (idx - 0.5) * 20;
+            it.vy = 20;
+            it.vrot = (Math.random() - 0.5) * 5;
+          });
+          crane.held = [];
+          updateActionButtonUI();
+          return;
+        }
+
+        // Close claw & grab nearby items
+        crane.targetClawOpen = 0;
+        playClank(true);
+
+        const candidates = items
+          .filter(it => !it.heldBy && !it.inTruck)
+          .map(it => ({ it, d: Math.hypot(it.x - crane.clawX, it.y - (crane.clawY + 18)) }))
+          .filter(o => o.d < 78)
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 2);
+
+        if (candidates.length > 0) {
+          candidates.forEach(({ it }, idx) => {
+            it.heldBy = 'crane';
+            it.holdOffX = candidates.length === 1 ? 0 : (idx === 0 ? -12 : 12);
+            it.holdOffY = 22;
+            crane.held.push(it);
+          });
+          spawnParticles(crane.clawX, crane.clawY + 18, 12, ['#38bdf8', '#fde047', '#ffffff'], 110, 180, 5);
+          spawnPopup(crane.clawX, crane.clawY - 18, 'Gắp được rồi! 🪝', '#0284c7');
+          // Lift cable a touch for instant delight
+          crane.cableLen = Math.max(70, crane.cableLen - 45);
+        } else {
+          // Re-open claw after a quick snap if nothing was caught
+          setTimeout(() => {
+            if (crane.held.length === 0) crane.targetClawOpen = 1;
+          }, 340);
+        }
+        updateActionButtonUI();
+      }
+
+      function doPrimaryAction() {
+        if (vehicleMode === 'excavator') doExcavatorAction();
+        else doCraneAction();
+      }
+
+      function updateActionButtonUI() {
+        const isExc = vehicleMode === 'excavator';
+        const holding = isExc ? exc.held.length > 0 : crane.held.length > 0;
+        btnAction.classList.toggle('holding', holding);
+
+        if (isExc) {
+          actionIco.textContent = holding ? '⬇️' : '🥄';
+          actionLbl.textContent = holding ? `ĐỔ ĐỒ! (${exc.held.length})` : 'MÚC ĐỒ!';
+        } else {
+          actionIco.textContent = holding ? '⬇️' : '🪝';
+          actionLbl.textContent = holding ? `THẢ ĐỒ! (${crane.held.length})` : 'GẮP ĐỒ!';
+        }
+
+        // Glow pulse when holding items right over the dump truck!
+        const bed = getTruckBedRect();
+        const activeX = isExc ? exc.bucketX : crane.clawX;
+        const overTruck = holding && truck.state === 'parked' && activeX >= bed.left - 24 && activeX <= bed.right + 24;
+        btnAction.classList.toggle('ready-dump', overTruck);
+      }
+
+      function doHonk() {
+        ensureAudio();
+        playHonk();
+        if (vehicleMode === 'excavator') {
+          exc.bounce = -10;
+          spawnPopup(exc.x + 15, GROUND_Y - 115, 'Bíp Bíp! 🎵', '#ec4899');
+          spawnParticles(exc.x - 10, GROUND_Y - 95, 7, ['#f472b6', '#fde047', '#38bdf8'], 90, -20, 5);
+        } else {
+          crane.bounce = -10;
+          spawnPopup(crane.x + 20, GROUND_Y - 120, 'Bíp Bíp! 🎵', '#ec4899');
+          spawnParticles(crane.x - 10, GROUND_Y - 100, 7, ['#f472b6', '#fde047', '#38bdf8'], 90, -20, 5);
+        }
+      }
+
+      function triggerTruckDeparture() {
+        if (truck.state !== 'parked') return;
+        truck.state = 'leaving';
+        truck.stateTimer = 0;
+        playFanfare();
+        playHonk();
+        showCheer();
+        spawnParticles(truck.x - 30, GROUND_Y - 110, 40, ['#fde047', '#fb923c', '#38bdf8', '#4ade80', '#f472b6', '#a855f7'], 230, 260, 8);
+      }
+
+      // Switch Vehicle Mode
+      function setVehicleMode(mode) {
+        if (vehicleMode === mode) return;
+        ensureAudio();
+        playSparkle();
+        // Release any held items gently when switching vehicles
+        if (exc.held.length > 0) {
+          exc.held.forEach(it => { it.heldBy = null; it.vy = 10; });
+          exc.held = [];
+          exc.targetCurl = 0.2;
+        }
+        if (crane.held.length > 0) {
+          crane.held.forEach(it => { it.heldBy = null; it.vy = 10; });
+          crane.held = [];
+          crane.targetClawOpen = 1;
+        }
+
+        vehicleMode = mode;
+        btnExcavator.classList.toggle('active', mode === 'excavator');
+        btnCrane.classList.toggle('active-crane', mode === 'crane');
+        hintPill.textContent = mode === 'excavator'
+          ? '🚜 Kéo gầu múc hoặc bấm MÚC ĐỒ để xúc bỏ vào xe ben!'
+          : '🏗️ Kéo móc cẩu hoặc bấm GẮP ĐỒ để cẩu thả vào xe ben!';
+        hintPill.style.opacity = '1';
+        hintTimer = 6;
+        updateActionButtonUI();
+      }
+
+      function setZone(zone) {
+        ensureAudio();
+        playSparkle();
+        currentZone = zone;
+        zoneBtns.forEach(b => b.classList.toggle('active', b.dataset.zone === zone));
+        // Clear loose ground items (keep items currently riding inside the truck)
+        for (let i = items.length - 1; i >= 0; i--) {
+          if (!items[i].inTruck) {
+            if (items[i].heldBy) items[i].heldBy = null;
+            items.splice(i, 1);
+          }
+        }
+        exc.held = [];
+        crane.held = [];
+        spawnZoneItems(11, true);
+        updateActionButtonUI();
+      }
+
+      // Wire UI Buttons
+      btnExcavator.addEventListener('click', () => setVehicleMode('excavator'));
+      btnCrane.addEventListener('click', () => setVehicleMode('crane'));
+      zoneBtns.forEach(b => b.addEventListener('click', () => setZone(b.dataset.zone)));
+
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playSparkle();
+      });
+
+      function bindHoldButton(el, key) {
+        const start = (e) => {
+          e.preventDefault();
+          ensureAudio();
+          hintTimer = 0;
+          input[key] = true;
+          el.classList.add('pressed');
+        };
+        const end = (e) => {
+          e.preventDefault();
+          input[key] = false;
+          el.classList.remove('pressed');
+        };
+        el.addEventListener('pointerdown', start);
+        el.addEventListener('pointerup', end);
+        el.addEventListener('pointerleave', end);
+        el.addEventListener('pointercancel', end);
+      }
+
+      bindHoldButton(document.getElementById('btnLeft'), 'left');
+      bindHoldButton(document.getElementById('btnRight'), 'right');
+      bindHoldButton(document.getElementById('btnUp'), 'up');
+      bindHoldButton(document.getElementById('btnDown'), 'down');
+
+      btnAction.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        btnAction.classList.add('pressed');
+        doPrimaryAction();
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
+        btnAction.addEventListener(ev, () => btnAction.classList.remove('pressed'));
+      });
+
+      document.getElementById('btnHonk').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        doHonk();
+      });
+
+      document.getElementById('btnSpawn').addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        playSparkle();
+        spawnZoneItems(6, true);
+        spawnPopup(worldW * 0.45, 110, 'Thêm đồ chơi! ✨', '#9333ea');
+      });
+
+      // Keyboard Controls
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat && e.code === 'Space') return;
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+        else if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = true;
+        else if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = true;
+        else if (e.code === 'Space') { e.preventDefault(); doPrimaryAction(); }
+        else if (e.code === 'KeyH') doHonk();
+        else if (e.code === 'Digit1') setVehicleMode('excavator');
+        else if (e.code === 'Digit2') setVehicleMode('crane');
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+        else if (e.code === 'ArrowUp' || e.code === 'KeyW') input.up = false;
+        else if (e.code === 'ArrowDown' || e.code === 'KeyS') input.down = false;
+      });
+
+      // Direct Canvas Touch / Drag Interaction
+      canvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        ensureAudio();
+        hintTimer = 0;
+        const p = screenToWorld(e.clientX, e.clientY);
+
+        // Check playful background taps first!
+        if (Math.hypot(p.x - sun.x, p.y - sun.y) < sun.r + 18) {
+          sun.spinBoost = 8;
+          sun.happyTimer = 1.6;
+          playSparkle();
+          spawnParticles(sun.x, sun.y, 12, ['#fde047', '#fb923c', '#ffffff'], 130, 40, 5);
+          spawnPopup(sun.x, sun.y + 52, 'Chào Bé Mango! ☀️', '#ea580c');
+          return;
+        }
+        for (const c of clouds) {
+          if (Math.hypot(p.x - c.x, p.y - c.y) < 48 * c.s) {
+            c.bounce = -10;
+            playSparkle();
+            spawnParticles(c.x, c.y + 18, 10, ['#bae6fd', '#38bdf8', '#ffffff'], 80, 180, 4);
+            return;
+          }
+        }
+
+        // Tap the Dump Truck -> honk (or depart if it has cargo!)
+        if (truck.state === 'parked' && p.x > truck.x - 105 && p.x < truck.x + 115 && p.y > GROUND_Y - 125 && p.y < GROUND_Y) {
+          truck.bounce = -10;
+          if (truck.loadCount > 0) {
+            triggerTruckDeparture();
+          } else {
+            playHonk();
+            spawnPopup(truck.x, GROUND_Y - 125, 'Bỏ đồ vào đây nha! 🚚', '#2563eb');
+          }
+          return;
+        }
+
+        // Tap right on the bucket or claw -> toggle Scoop/Dump or Grab/Drop!
+        if (vehicleMode === 'excavator' && Math.hypot(p.x - exc.bucketX, p.y - exc.bucketY) < 44) {
+          doExcavatorAction();
+          return;
+        }
+        if (vehicleMode === 'crane' && Math.hypot(p.x - crane.clawX, p.y - (crane.clawY + 12)) < 44) {
+          doCraneAction();
+          return;
+        }
+
+        canvas.setPointerCapture(e.pointerId);
+        pointer.active = true;
+        pointer.id = e.pointerId;
+        pointer.x = p.x;
+        pointer.y = p.y;
+        pointer.startX = p.x;
+        pointer.startY = p.y;
+        pointer.startTime = performance.now();
+        pointer.moved = false;
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!pointer.active || e.pointerId !== pointer.id) return;
+        e.preventDefault();
+        const p = screenToWorld(e.clientX, e.clientY);
+        if (Math.hypot(p.x - pointer.startX, p.y - pointer.startY) > 8) {
+          pointer.moved = true;
+        }
+        pointer.x = p.x;
+        pointer.y = p.y;
+      });
+
+      function endPointer(e) {
+        if (!pointer.active || e.pointerId !== pointer.id) return;
+        const dtMs = performance.now() - pointer.startTime;
+        // Quick tap on an item triggers helpful scoop/grab right after reaching
+        if (!pointer.moved && dtMs < 240) {
+          const p = screenToWorld(e.clientX, e.clientY);
+          const nearItem = items.some(it => !it.inTruck && !it.heldBy && Math.hypot(it.x - p.x, it.y - p.y) < 52);
+          if (nearItem) {
+            if (vehicleMode === 'excavator' && exc.held.length === 0) {
+              // Reach right to that item and scoop!
+              const desiredExcX = Math.max(75, Math.min(truck.targetX - 245, p.x - 165));
+              exc.x += (desiredExcX - exc.x) * 0.45;
+              exc.targetDx = p.x - (exc.x + 26);
+              exc.targetDy = p.y - (GROUND_Y - 68);
+              updateExcavatorIK();
+              doExcavatorAction();
+            } else if (vehicleMode === 'crane' && crane.held.length === 0) {
+              const desiredCraneX = Math.max(65, Math.min(truck.targetX - 205, p.x - crane.boomDx));
+              crane.x += (desiredCraneX - crane.x) * 0.55;
+              crane.cableLen = Math.max(55, Math.min(GROUND_Y - crane.boomTipY - 26, p.y - crane.boomTipY - 12));
+              crane.clawX = crane.x + crane.boomDx;
+              crane.clawY = crane.boomTipY + crane.cableLen;
+              doCraneAction();
+            }
+          }
+        }
+        pointer.active = false;
+        pointer.id = null;
+      }
+
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      // Physics & Game Update Loop
+      function update(dt) {
+        time += dt;
+
+        // Auto-fade hint pill after use or timeout
+        if (hintTimer > 0) {
+          hintTimer -= dt;
+          if (hintTimer <= 0) hintPill.style.opacity = '0';
+        } else {
+          hintPill.style.opacity = '0';
+        }
+
+        // Background animation
+        sun.spinBoost = Math.max(0, sun.spinBoost - dt * 4);
+        sun.happyTimer = Math.max(0, sun.happyTimer - dt);
+        for (const c of clouds) {
+          c.x += c.speed * dt;
+          if (c.x > worldW + 90) c.x = -90;
+          c.bounce += (0 - c.bounce) * Math.min(1, dt * 10);
+        }
+
+        // Update active vehicle controls
+        const DRIVE_SPEED = 235;
+        const ARM_SPEED = 215;
+
+        if (vehicleMode === 'excavator') {
+          let moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+          let armYDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+
+          if (pointer.active) {
+            // Smoothly guide bucket to finger/mouse AND roll tracks if finger goes further left/right!
+            const sx = exc.x + 26;
+            const sy = GROUND_Y - 68;
+            const desiredDx = pointer.x - sx;
+            const desiredDy = pointer.y - sy;
+
+            if (desiredDx > 225) {
+              moveDir = Math.min(1, (desiredDx - 205) / 80);
+            } else if (desiredDx < 95) {
+              moveDir = -Math.min(1, (110 - desiredDx) / 80);
+            }
+
+            exc.targetDx += (desiredDx - exc.targetDx) * Math.min(1, dt * 11);
+            exc.targetDy += (desiredDy - exc.targetDy) * Math.min(1, dt * 11);
+          }
+
+          const minX = 75;
+          const maxX = Math.max(minX + 40, truck.targetX - 245);
+          exc.vx = moveDir * DRIVE_SPEED;
+          exc.x = Math.max(minX, Math.min(maxX, exc.x + exc.vx * dt));
+          if (Math.abs(moveDir) > 0.08) {
+            exc.trackPhase += exc.vx * dt * 0.08;
+            playEngineTick();
+            if (Math.random() < 0.25) {
+              particles.push({
+                x: exc.x - 28,
+                y: GROUND_Y - 102,
+                vx: -25 + (Math.random() - 0.5) * 18,
+                vy: -38 - Math.random() * 20,
+                color: 'rgba(255,255,255,0.75)',
+                size: 6 + Math.random() * 5,
+                life: 0.7,
+                maxLife: 0.7,
+                gravity: -15,
+                rot: 0,
+                vrot: 0,
+                shape: 'circle'
+              });
+            }
+          }
+
+          if (armYDir !== 0) {
+            exc.targetDy += armYDir * ARM_SPEED * dt;
+            // Subtle natural horizontal reach arc when lifting up or digging down
+            if (armYDir < 0) exc.targetDx += 45 * dt;
+            else exc.targetDx -= 25 * dt;
+          }
+
+          exc.bounce += (0 - exc.bounce) * Math.min(1, dt * 11);
+          if (exc.scoopAnim > 0) {
+            exc.scoopAnim = Math.max(0, exc.scoopAnim - dt);
+          }
+          exc.curl += (exc.targetCurl - exc.curl) * Math.min(1, dt * 12);
+
+          updateExcavatorIK();
+
+          // Carry held items inside bucket
+          for (const it of exc.held) {
+            it.x = exc.bucketX + 10 + it.holdOffX;
+            it.y = exc.bucketY + 8 + it.holdOffY;
+            it.vx = 0;
+            it.vy = 0;
+          }
+        } else {
+          // Crane mode
+          let moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+          let cableDir = (input.down ? 1 : 0) - (input.up ? 1 : 0);
+
+          if (pointer.active) {
+            const desiredCraneX = pointer.x - crane.boomDx;
+            const diffX = desiredCraneX - crane.x;
+            if (Math.abs(diffX) > 6) {
+              moveDir = Math.max(-1, Math.min(1, diffX / 65));
+            }
+            const desiredLen = Math.max(55, Math.min(GROUND_Y - crane.boomTipY - 26, pointer.y - crane.boomTipY - 10));
+            crane.cableLen += (desiredLen - crane.cableLen) * Math.min(1, dt * 11);
+          }
+
+          const minX = 60;
+          const maxX = Math.max(minX + 40, truck.targetX - 185);
+          const prevVx = crane.vx;
+          crane.vx = moveDir * DRIVE_SPEED;
+          crane.x = Math.max(minX, Math.min(maxX, crane.x + crane.vx * dt));
+          if (Math.abs(moveDir) > 0.08) {
+            crane.wheelPhase += crane.vx * dt * 0.06;
+            playEngineTick();
+          }
+
+          if (cableDir !== 0) {
+            crane.cableLen = Math.max(55, Math.min(GROUND_Y - crane.boomTipY - 26, crane.cableLen + cableDir * 220 * dt));
+          }
+
+          // Gentle pendulum physics for crane cable
+          const accel = (crane.vx - prevVx) / Math.max(0.016, dt);
+          const gravityRestore = -(9.8 / Math.max(0.6, crane.cableLen * 0.012)) * Math.sin(crane.swingAngle);
+          crane.swingVel += (gravityRestore - accel * 0.00055) * dt;
+          crane.swingVel *= Math.pow(0.28, dt); // smooth damping so kids can aim easily
+          crane.swingAngle = Math.max(-0.32, Math.min(0.32, crane.swingAngle + crane.swingVel * dt));
+
+          crane.bounce += (0 - crane.bounce) * Math.min(1, dt * 11);
+          crane.clawOpen += (crane.targetClawOpen - crane.clawOpen) * Math.min(1, dt * 14);
+
+          const tipX = crane.x + crane.boomDx;
+          const tipY = crane.boomTipY + crane.bounce;
+          crane.clawX = tipX + Math.sin(crane.swingAngle) * crane.cableLen;
+          crane.clawY = tipY + Math.cos(crane.swingAngle) * crane.cableLen;
+
+          for (const it of crane.held) {
+            it.x = crane.clawX + it.holdOffX;
+            it.y = crane.clawY + it.holdOffY;
+            it.vx = 0;
+            it.vy = 0;
+          }
+        }
+
+        // Update Dump Truck State Machine
+        truck.bounce += (0 - truck.bounce) * Math.min(1, dt * 10);
+        if (truck.state === 'leaving') {
+          truck.stateTimer += dt;
+          const speed = 290;
+          truck.x += speed * dt;
+          truck.wheelPhase += speed * dt * 0.06;
+          if (Math.random() < 0.35) {
+            particles.push({
+              x: truck.x - 108,
+              y: GROUND_Y - 22,
+              vx: -60,
+              vy: -30 - Math.random() * 25,
+              color: 'rgba(255,255,255,0.8)',
+              size: 7 + Math.random() * 5,
+              life: 0.6,
+              maxLife: 0.6,
+              gravity: -10,
+              rot: 0,
+              vrot: 0,
+              shape: 'circle'
+            });
+          }
+          if (truck.x > worldW + 210) {
+            // Remove delivered items & bring in a fresh dump truck!
+            for (let i = items.length - 1; i >= 0; i--) {
+              if (items[i].inTruck) items.splice(i, 1);
+            }
+            truck.loadCount = 0;
+            truckVal.textContent = '0';
+            truck.paletteIdx = (truck.paletteIdx + 1) % TRUCK_PALETTES.length;
+            truck.state = 'arriving';
+            truck.x = worldW + 170;
+
+            // Drop fresh items if pile is getting low
+            const remaining = items.filter(it => !it.inTruck && !it.heldBy).length;
+            if (remaining < 7) {
+              spawnZoneItems(9, true);
+            }
+          }
+        } else if (truck.state === 'arriving') {
+          const dx = truck.targetX - truck.x;
+          const step = Math.max(-280 * dt, dx * 0.14);
+          truck.x += step;
+          truck.wheelPhase += step * 0.06;
+          if (Math.abs(truck.x - truck.targetX) < 3) {
+            truck.x = truck.targetX;
+            truck.state = 'parked';
+            truck.bounce = -6;
+            playHonk();
+          }
+        }
+
+        // Update Loose Items Physics
+        const GRAVITY = 720;
+        const bed = getTruckBedRect();
+
+        for (const it of items) {
+          if (it.heldBy) continue;
+
+          if (it.inTruck) {
+            it.x = truck.x + it.truckOffX;
+            it.y = GROUND_Y + it.truckOffY + truck.bounce;
+            continue;
+          }
+
+          it.vy += GRAVITY * dt;
+          it.x += it.vx * dt;
+          it.y += it.vy * dt;
+          it.rot += it.vrot * dt;
+
+          // Keep inside horizontal stage
+          if (it.x < it.r + 18) {
+            it.x = it.r + 18;
+            it.vx = Math.abs(it.vx) * 0.45;
+          }
+          if (it.x > worldW - it.r - 12) {
+            it.x = worldW - it.r - 12;
+            it.vx = -Math.abs(it.vx) * 0.45;
+          }
+
+          // Dump truck cargo bed collision & capture!
+          if (truck.state === 'parked') {
+            const insideHoriz = it.x > bed.left + it.r * 0.4 && it.x < bed.right - it.r * 0.4;
+            if (insideHoriz && it.y + it.r >= bed.floorY && it.y - it.r < bed.floorY + 26 && it.vy >= 0) {
+              // Item landed cleanly inside the dump truck!
+              it.y = bed.floorY - it.r - (truck.loadCount % 3) * 8;
+              it.inTruck = true;
+              it.truckOffX = Math.max(-84, Math.min(-4, it.x - truck.x));
+              it.truckOffY = it.y - GROUND_Y;
+              it.vx = 0;
+              it.vy = 0;
+              it.vrot = 0;
+
+              if (!it.counted) {
+                it.counted = true;
+                truck.loadCount++;
+                totalScore++;
+                scoreVal.textContent = totalScore;
+                truckVal.textContent = Math.min(truck.loadCount, truck.capacity);
+                try { localStorage.setItem('mango_stars_v1', String(totalScore)); } catch (_) {}
+
+                truck.bounce = -8;
+                playScoreNote(truck.loadCount - 1);
+                spawnParticles(it.x, it.y, 16, ['#fde047', '#fb923c', '#4ade80', '#38bdf8'], 150, 220, 6);
+                spawnPopup(it.x, it.y - 26, '+1 ⭐', '#f59e0b');
+
+                if (truck.loadCount >= truck.capacity) {
+                  setTimeout(() => triggerTruckDeparture(), 380);
+                }
+              }
+              continue;
+            }
+
+            // Deflect gently off outer left wall of dump truck if hitting low
+            if (it.x + it.r > bed.left - 4 && it.x < bed.left + 12 && it.y > bed.top + 8) {
+              it.x = bed.left - 4 - it.r;
+              it.vx = -Math.abs(it.vx) * 0.4;
+            }
+          }
+
+          // Ground bounce
+          if (it.y + it.r >= GROUND_Y) {
+            if (Math.abs(it.vy) > 130) {
+              playBounce(Math.min(1, Math.abs(it.vy) / 500));
+            }
+            it.y = GROUND_Y - it.r;
+            it.vy = -it.vy * 0.28;
+            if (Math.abs(it.vy) < 28) it.vy = 0;
+            it.vx *= 0.78;
+            it.vrot *= 0.75;
+            if (Math.abs(it.vx) < 4) it.vx = 0;
+          }
+        }
+
+        // Soft item-to-item separation so items pile nicely!
+        for (let i = 0; i < items.length; i++) {
+          const a = items[i];
+          if (a.heldBy || a.inTruck) continue;
+          for (let j = i + 1; j < items.length; j++) {
+            const b = items[j];
+            if (b.heldBy || b.inTruck) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.r + b.r - 2;
+            if (dist > 0.01 && dist < minDist) {
+              const overlap = (minDist - dist) * 0.46;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              a.x -= nx * overlap;
+              a.y -= ny * overlap;
+              b.x += nx * overlap;
+              b.y += ny * overlap;
+              if (a.y + a.r > GROUND_Y) a.y = GROUND_Y - a.r;
+              if (b.y + b.r > GROUND_Y) b.y = GROUND_Y - b.r;
+              // Dampen relative velocity slightly
+              a.vx -= nx * 16;
+              b.vx += nx * 16;
+            }
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.vy += p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+        }
+
+        // Update floating popups
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.life -= dt;
+          pop.y -= 42 * dt;
+          if (pop.life <= 0) popups.splice(i, 1);
+        }
+
+        updateActionButtonUI();
+      }
+
+      // ================== DRAWING FUNCTIONS ==================
+
+      function drawRoundedRect(x, y, w, h, r) {
+        const rad = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawBackground() {
+        // Sky gradient varies subtly per zone
+        const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+        if (currentZone === 'mango') {
+          sky.addColorStop(0, '#38bdf8');
+          sky.addColorStop(0.65, '#bae6fd');
+          sky.addColorStop(1, '#fef9c3');
+        } else if (currentZone === 'castle') {
+          sky.addColorStop(0, '#60a5fa');
+          sky.addColorStop(0.65, '#dbeafe');
+          sky.addColorStop(1, '#fce7f3');
+        } else {
+          sky.addColorStop(0, '#38bdf8');
+          sky.addColorStop(0.65, '#bae6fd');
+          sky.addColorStop(1, '#fef3c7');
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(-200, -100, worldW + 400, WORLD_H + 200);
+
+        // Smiling animated Sun
+        ctx.save();
+        ctx.translate(sun.x, sun.y);
+        const rayRot = time * 0.45 + sun.spinBoost;
+        ctx.save();
+        ctx.rotate(rayRot);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate((Math.PI * 2) / 12);
+          ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+          drawRoundedRect(-5, -sun.r - 16, 10, 14, 5);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(0, 0, sun.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Sun cute face
+        ctx.fillStyle = '#78350f';
+        if (sun.happyTimer > 0) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#78350f';
+          ctx.beginPath(); ctx.arc(-11, -4, 5, Math.PI, 0); ctx.stroke();
+          ctx.beginPath(); ctx.arc(11, -4, 5, Math.PI, 0); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(-11, -5, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(11, -5, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#fb7185';
+        ctx.beginPath(); ctx.arc(-18, 4, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(18, 4, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 2, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+        ctx.restore();
+
+        // Fluffy Clouds
+        for (const c of clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y + c.bounce);
+          ctx.scale(c.s, c.s);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          ctx.beginPath();
+          ctx.arc(-24, 6, 19, 0, Math.PI * 2);
+          ctx.arc(0, -4, 26, 0, Math.PI * 2);
+          ctx.arc(26, 6, 20, 0, Math.PI * 2);
+          ctx.arc(6, 12, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Distant Rolling Hills
+        ctx.fillStyle = currentZone === 'mango' ? '#86efac' : '#a7f3d0';
+        ctx.beginPath();
+        ctx.moveTo(-100, GROUND_Y);
+        ctx.quadraticCurveTo(worldW * 0.22, GROUND_Y - 120, worldW * 0.48, GROUND_Y - 35);
+        ctx.quadraticCurveTo(worldW * 0.78, GROUND_Y - 135, worldW + 100, GROUND_Y - 20);
+        ctx.lineTo(worldW + 100, GROUND_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = currentZone === 'mango' ? '#4ade80' : '#6ee7b7';
+        ctx.beginPath();
+        ctx.moveTo(-100, GROUND_Y);
+        ctx.quadraticCurveTo(worldW * 0.3, GROUND_Y - 72, worldW * 0.62, GROUND_Y - 18);
+        ctx.quadraticCurveTo(worldW * 0.86, GROUND_Y - 68, worldW + 100, GROUND_Y);
+        ctx.closePath();
+        ctx.fill();
+
+        // Zone decorative scenery
+        if (currentZone === 'mango') {
+          drawMangoTree(worldW * 0.14, GROUND_Y - 24, 0.85);
+          drawMangoTree(worldW * 0.66, GROUND_Y - 20, 0.95);
+        } else if (currentZone === 'castle') {
+          drawDistantCastle(worldW * 0.56, GROUND_Y - 18);
+        } else {
+          // Cute wooden "BÉ MANGO" site sign
+          drawSiteSign(worldW * 0.52, GROUND_Y);
+        }
+
+        // Construction Ground
+        const dirt = ctx.createLinearGradient(0, GROUND_Y, 0, WORLD_H);
+        dirt.addColorStop(0, currentZone === 'mango' ? '#84cc16' : '#f59e0b');
+        dirt.addColorStop(0.18, '#d97706');
+        dirt.addColorStop(1, '#92400e');
+        ctx.fillStyle = dirt;
+        ctx.fillRect(-200, GROUND_Y, worldW + 400, WORLD_H - GROUND_Y + 120);
+
+        // Top grass/gravel lip
+        ctx.fillStyle = currentZone === 'mango' ? '#65a30d' : '#fbbf24';
+        ctx.fillRect(-200, GROUND_Y, worldW + 400, 10);
+
+        // Pebbles in ground
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.25)';
+        for (let px = 40; px < worldW; px += 68) {
+          ctx.beginPath();
+          ctx.ellipse(px, GROUND_Y + 26 + ((px * 13) % 28), 10, 5, 0.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Safety parking mat under Dump Truck
+        const matX = truck.targetX - 115;
+        ctx.fillStyle = '#475569';
+        drawRoundedRect(matX, GROUND_Y - 3, 230, 12, 5);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        for (let s = 0; s < 6; s++) {
+          ctx.fillRect(matX + 14 + s * 36, GROUND_Y, 20, 5);
+        }
+      }
+
+      function drawMangoTree(x, y, s) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        ctx.fillStyle = '#92400e';
+        drawRoundedRect(-9, -48, 18, 72, 6);
+        ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(0, -68, 36, 0, Math.PI * 2);
+        ctx.arc(-26, -50, 26, 0, Math.PI * 2);
+        ctx.arc(26, -50, 26, 0, Math.PI * 2);
+        ctx.fill();
+        // Little mangoes hanging in tree
+        ctx.fillStyle = '#fbbf24';
+        [[-16, -46], [14, -58], [2, -38]].forEach(([mx, my]) => {
+          ctx.beginPath();
+          ctx.ellipse(mx, my, 6, 8, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function drawDistantCastle(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#fed7aa';
+        ctx.fillRect(-46, -56, 92, 74);
+        ctx.fillRect(-58, -76, 26, 94);
+        ctx.fillRect(32, -76, 26, 94);
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath(); ctx.moveTo(-62, -76); ctx.lineTo(-45, -104); ctx.lineTo(-28, -76); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(28, -76); ctx.lineTo(45, -104); ctx.lineTo(62, -76); ctx.fill();
+        ctx.fillStyle = '#92400e';
+        drawRoundedRect(-14, -22, 28, 40, 14);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSiteSign(x, y) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(-5, -62, 10, 64);
+        ctx.fillStyle = '#fef3c7';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 3;
+        drawRoundedRect(-58, -82, 116, 34, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#b45309';
+        ctx.font = '900 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('🥭 BÉ MANGO', 0, -60);
+        ctx.restore();
+      }
+
+      function drawItem(it) {
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        ctx.rotate(it.rot);
+
+        const r = it.r;
+        if (it.kind === 'mango') {
+          // Juicy Golden Mango!
+          const g = ctx.createRadialGradient(-5, -6, 3, 0, 0, r);
+          g.addColorStop(0, '#fef08a');
+          g.addColorStop(0.55, '#fbbf24');
+          g.addColorStop(1, '#f97316');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.ellipse(0, 2, r * 0.86, r * 1.04, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#c2410c';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // Green leaf
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.ellipse(7, -r + 3, 9, 4.5, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+          // Cute smile & eyes
+          ctx.fillStyle = '#7c2d12';
+          ctx.beginPath(); ctx.arc(-5, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(5, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, 4, 4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+        } else if (it.kind === 'sand') {
+          ctx.fillStyle = it.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = it.accent;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(-5, -5, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = it.accent;
+          ctx.beginPath(); ctx.arc(6, 4, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-3, 7, 2, 0, Math.PI * 2); ctx.fill();
+        } else if (it.kind === 'rock') {
+          ctx.fillStyle = it.color;
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.9, r * 0.4);
+          ctx.lineTo(-r * 0.7, -r * 0.75);
+          ctx.lineTo(r * 0.25, -r * 0.9);
+          ctx.lineTo(r * 0.92, -r * 0.2);
+          ctx.lineTo(r * 0.7, r * 0.82);
+          ctx.lineTo(-r * 0.45, r * 0.9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = it.accent;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath(); ctx.arc(-4, -5, 4, 0, Math.PI * 2); ctx.fill();
+        } else if (it.kind === 'gem') {
+          ctx.fillStyle = it.color;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.88, -r * 0.2);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.88, -r * 0.2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath();
+          ctx.moveTo(0, -r * 0.7);
+          ctx.lineTo(r * 0.35, -r * 0.2);
+          ctx.lineTo(0, r * 0.25);
+          ctx.lineTo(-r * 0.35, -r * 0.2);
+          ctx.closePath();
+          ctx.fill();
+        } else if (it.kind === 'block') {
+          ctx.fillStyle = it.color;
+          drawRoundedRect(-r * 0.9, -r * 0.85, r * 1.8, r * 1.7, 6);
+          ctx.fill();
+          ctx.strokeStyle = it.accent;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          // Toy block studs on top
+          ctx.fillStyle = it.color;
+          drawRoundedRect(-r * 0.55, -r * 1.08, r * 0.42, r * 0.28, 3);
+          ctx.fill(); ctx.stroke();
+          drawRoundedRect(r * 0.13, -r * 1.08, r * 0.42, r * 0.28, 3);
+          ctx.fill(); ctx.stroke();
+          // Gloss
+          ctx.fillStyle = 'rgba(255,255,255,0.32)';
+          drawRoundedRect(-r * 0.65, -r * 0.55, r * 0.45, r * 0.3, 3);
+          ctx.fill();
+        } else if (it.kind === 'duck') {
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#ca8a04';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(-2, 5, r * 0.82, r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(7, -7, r * 0.48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Beak
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.ellipse(16, -6, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+          // Eye
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.arc(9, -9, 2.3, 0, Math.PI * 2); ctx.fill();
+        } else if (it.kind === 'star') {
+          ctx.fillStyle = '#fde047';
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? r * 1.05 : r * 0.48;
+            const ang = (i * Math.PI) / 5 - Math.PI / 2;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (it.kind === 'watermelon') {
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#14532d';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.42, r * 0.96, 0, 0, Math.PI * 2); ctx.stroke();
+        } else if (it.kind === 'pineapple') {
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.moveTo(-8, -r * 0.7); ctx.lineTo(-4, -r * 1.35); ctx.lineTo(0, -r * 0.85);
+          ctx.lineTo(4, -r * 1.35); ctx.lineTo(8, -r * 0.7);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fbbf24';
+          ctx.strokeStyle = '#b45309';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(0, 2, r * 0.76, r * 0.92, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (it.kind === 'gift') {
+          ctx.fillStyle = it.color;
+          drawRoundedRect(-r * 0.85, -r * 0.85, r * 1.7, r * 1.7, 5);
+          ctx.fill();
+          ctx.strokeStyle = it.accent;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(-4, -r * 0.85, 8, r * 1.7);
+          ctx.fillRect(-r * 0.85, -4, r * 1.7, 8);
+        }
+
+        ctx.restore();
+      }
+
+      function drawDumpTruck() {
+        const pal = TRUCK_PALETTES[truck.paletteIdx];
+        const x = truck.x;
+        const y = GROUND_Y + truck.bounce;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.beginPath();
+        ctx.ellipse(-8, 2, 114, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cargo Bed (back wall)
+        ctx.fillStyle = pal.bedDark;
+        ctx.beginPath();
+        ctx.moveTo(-104, -96);
+        ctx.lineTo(18, -96);
+        ctx.lineTo(12, -36);
+        ctx.lineTo(-96, -36);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+
+        // Draw items sitting INSIDE the dump truck bed (between back wall and front wall!)
+        for (const it of items) {
+          if (it.inTruck) drawItem(it);
+        }
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Cargo Bed (front wall with stripes & load indicator)
+        ctx.fillStyle = pal.bed;
+        ctx.strokeStyle = pal.bedDark;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-106, -86);
+        ctx.lineTo(20, -86);
+        ctx.lineTo(12, -34);
+        ctx.lineTo(-94, -34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Side ribs on bed
+        ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+        ctx.lineWidth = 3;
+        [-72, -42, -12].forEach(rx => {
+          ctx.beginPath(); ctx.moveTo(rx, -80); ctx.lineTo(rx + 4, -40); ctx.stroke();
+        });
+
+        // Progress dots on truck side
+        for (let i = 0; i < truck.capacity; i++) {
+          ctx.fillStyle = i < truck.loadCount ? '#fde047' : 'rgba(0,0,0,0.22)';
+          ctx.beginPath();
+          ctx.arc(-78 + i * 18, -58, 6, 0, Math.PI * 2);
+          ctx.fill();
+          if (i < truck.loadCount) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+
+        // Truck Cab (facing right)
+        ctx.fillStyle = pal.cab;
+        ctx.strokeStyle = pal.cabDark;
+        ctx.lineWidth = 3;
+        drawRoundedRect(20, -96, 68, 66, 12);
+        ctx.fill();
+        ctx.stroke();
+        // Hood
+        drawRoundedRect(72, -62, 34, 32, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Windshield with smiling eyes!
+        ctx.fillStyle = '#e0f2fe';
+        drawRoundedRect(36, -86, 44, 32, 8);
+        ctx.fill();
+        ctx.strokeStyle = pal.cabDark;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Blinking friendly eyes
+        const blink = Math.sin(time * 2.1 + 1) > 0.96;
+        ctx.fillStyle = '#1e293b';
+        if (blink) {
+          ctx.fillRect(48, -71, 8, 2.5);
+          ctx.fillRect(64, -71, 8, 2.5);
+        } else {
+          ctx.beginPath(); ctx.arc(52, -71, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(68, -71, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(53.5, -72.5, 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(69.5, -72.5, 1.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Smile on front bumper
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(92, -45, 7, 0.1 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        // Headlight
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(102, -52, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Chassis bar
+        ctx.fillStyle = '#334155';
+        drawRoundedRect(-92, -36, 194, 14, 5);
+        ctx.fill();
+
+        // Wheels
+        [-64, -18, 66].forEach(wx => drawWheel(wx, -22, 22, truck.wheelPhase));
+
+        ctx.restore();
+      }
+
+      function drawWheel(x, y, r, phase) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.rotate(phase);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#713f12';
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.28, Math.sin(a) * r * 0.28, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawExcavator() {
+        const x = exc.x;
+        const y = GROUND_Y + exc.bounce;
+        const sx = x + 26;
+        const sy = y - 68;
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.beginPath();
+        ctx.ellipse(x, GROUND_Y + 2, 74, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hydraulic cylinder behind boom
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx + 4, sy + 14);
+        ctx.lineTo((sx + exc.elbowX) * 0.55 + 8, (sy + exc.elbowY) * 0.55 + 10);
+        ctx.stroke();
+
+        // Boom Segment 1 (Shoulder -> Elbow)
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(exc.elbowX, exc.elbowY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 15;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(exc.elbowX, exc.elbowY);
+        ctx.stroke();
+
+        // Stick Segment 2 (Elbow -> Bucket)
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(exc.elbowX, exc.elbowY);
+        ctx.lineTo(exc.bucketX, exc.bucketY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 11;
+        ctx.beginPath();
+        ctx.moveTo(exc.elbowX, exc.elbowY);
+        ctx.lineTo(exc.bucketX, exc.bucketY);
+        ctx.stroke();
+
+        // Arm joints
+        [[sx, sy, 10], [exc.elbowX, exc.elbowY, 9], [exc.bucketX, exc.bucketY, 7]].forEach(([jx, jy, jr]) => {
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.arc(jx, jy, jr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.beginPath(); ctx.arc(jx, jy, jr * 0.45, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Bucket (Gầu Múc) with dynamic scoop curl
+        ctx.save();
+        ctx.translate(exc.bucketX, exc.bucketY);
+        const scoopWiggle = exc.scoopAnim > 0 ? Math.sin(exc.scoopAnim * 28) * 0.25 : 0;
+        // curl = 0 -> open dumping downward (+0.75 rad), curl = 1 -> curled upright (-0.65 rad)
+        const bucketAngle = 0.75 - exc.curl * 1.38 + scoopWiggle;
+        ctx.rotate(bucketAngle);
+
+        // Metal cup shape
+        ctx.fillStyle = '#475569';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-14, -4);
+        ctx.lineTo(18, -8);
+        ctx.quadraticCurveTo(36, 4, 34, 24);
+        ctx.lineTo(4, 30);
+        ctx.quadraticCurveTo(-18, 22, -14, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Bucket teeth
+        ctx.fillStyle = '#facc15';
+        for (let t = 0; t < 3; t++) {
+          ctx.beginPath();
+          ctx.moveTo(32, 6 + t * 7);
+          ctx.lineTo(43, 9 + t * 7);
+          ctx.lineTo(32, 12 + t * 7);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Draw items held in bucket so they peek out cleanly!
+        for (const it of exc.held) {
+          drawItem(it);
+        }
+
+        // Excavator Cab & Body
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Exhaust pipe
+        ctx.fillStyle = '#334155';
+        drawRoundedRect(-44, -108, 10, 32, 4);
+        ctx.fill();
+
+        // Rear counterweight
+        ctx.fillStyle = '#eab308';
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 3;
+        drawRoundedRect(-58, -82, 54, 48, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Safety hazard stripes on back
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-52, -52, 40, 8);
+        ctx.fillStyle = '#fde047';
+        for (let s = 0; s < 4; s++) ctx.fillRect(-48 + s * 10, -52, 5, 8);
+
+        // Main Cab
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 3;
+        drawRoundedRect(-12, -112, 58, 78, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cab Roof Beacon (spinning orange light!)
+        const glow = 0.55 + 0.45 * Math.sin(time * 8);
+        ctx.fillStyle = `rgba(249, 115, 22, ${glow})`;
+        ctx.beginPath(); ctx.arc(16, -118, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f97316';
+        drawRoundedRect(9, -122, 14, 11, 5);
+        ctx.fill();
+
+        // Window with cute expressive eyes looking toward the bucket!
+        ctx.fillStyle = '#e0f2fe';
+        drawRoundedRect(-2, -102, 40, 36, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const lookAng = Math.atan2(exc.bucketY - (y - 84), exc.bucketX - (x + 18));
+        const px = Math.cos(lookAng) * 2.5;
+        const py = Math.sin(lookAng) * 2.5;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(11, -84, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(27, -84, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(11 + px, -84 + py, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(27 + px, -84 + py, 3.3, 0, Math.PI * 2); ctx.fill();
+
+        // Happy smile below windshield
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(19, -54, 9, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+
+        // Cute Mango sticker on door
+        ctx.font = '14px system-ui, sans-serif';
+        ctx.fillText('🥭', -42, -62);
+
+        // Caterpillar Tracks
+        ctx.fillStyle = '#1e293b';
+        drawRoundedRect(-64, -36, 128, 36, 18);
+        ctx.fill();
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Inner track rollers
+        for (let r = -44; r <= 44; r += 22) {
+          drawWheel(r, -18, 12, exc.trackPhase);
+        }
+
+        ctx.restore();
+      }
+
+      function drawCrane() {
+        const x = crane.x;
+        const y = GROUND_Y + crane.bounce;
+        const basePivotX = x + 6;
+        const basePivotY = y - 78;
+        const tipX = x + crane.boomDx;
+        const tipY = crane.boomTipY + crane.bounce;
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.beginPath();
+        ctx.ellipse(x + 6, GROUND_Y + 2, 78, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Steel Cable (from boom tip to claw)
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(crane.clawX, crane.clawY);
+        ctx.stroke();
+
+        // Lattice Crane Boom (basePivot -> tip)
+        ctx.save();
+        const boomAngle = Math.atan2(tipY - basePivotY, tipX - basePivotX);
+        const boomLen = Math.hypot(tipX - basePivotX, tipY - basePivotY);
+        ctx.translate(basePivotX, basePivotY);
+        ctx.rotate(boomAngle);
+
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 3;
+        drawRoundedRect(-6, -12, boomLen + 14, 24, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lattice diagonal trusses
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let lx = 10; lx < boomLen - 12; lx += 24) {
+          ctx.moveTo(lx, -10);
+          ctx.lineTo(lx + 12, 10);
+          ctx.lineTo(lx + 24, -10);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Boom tip pulley wheel
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath(); ctx.arc(tipX, tipY, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(tipX, tipY, 6, 0, Math.PI * 2); ctx.fill();
+
+        // Draw held items inside claw
+        for (const it of crane.held) {
+          drawItem(it);
+        }
+
+        // Mechanical Claw (Càng Gắp)
+        ctx.save();
+        ctx.translate(crane.clawX, crane.clawY);
+        ctx.rotate(-crane.swingAngle * 0.65);
+
+        // Claw housing block
+        ctx.fillStyle = '#f97316';
+        ctx.strokeStyle = '#9a3412';
+        ctx.lineWidth = 2.5;
+        drawRoundedRect(-16, -8, 32, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Left & Right articulated pincer jaws
+        const openAng = 0.2 + crane.clawOpen * 0.58;
+        [-1, 1].forEach(side => {
+          ctx.save();
+          ctx.translate(side * 10, 6);
+          ctx.rotate(-side * openAng);
+          ctx.fillStyle = '#475569';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(side * 16, 14);
+          ctx.lineTo(side * 4, 34);
+          ctx.lineTo(side * -4, 30);
+          ctx.lineTo(side * 6, 15);
+          ctx.lineTo(-side * 4, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+        ctx.restore();
+
+        // Crane Truck Body
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Main crane base deck
+        ctx.fillStyle = '#ea580c';
+        ctx.strokeStyle = '#9a3412';
+        ctx.lineWidth = 3;
+        drawRoundedRect(-64, -78, 128, 46, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Front Cab
+        ctx.fillStyle = '#fb923c';
+        drawRoundedRect(12, -108, 56, 76, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Beacon light
+        const glow = 0.55 + 0.45 * Math.sin(time * 8 + 1);
+        ctx.fillStyle = `rgba(250, 204, 21, ${glow})`;
+        ctx.beginPath(); ctx.arc(40, -115, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#facc15';
+        drawRoundedRect(33, -119, 14, 11, 5);
+        ctx.fill();
+
+        // Windshield with eyes looking at the claw
+        ctx.fillStyle = '#e0f2fe';
+        drawRoundedRect(22, -98, 38, 34, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#9a3412';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const lookAng = Math.atan2(crane.clawY - (y - 80), crane.clawX - (x + 40));
+        const px = Math.cos(lookAng) * 2.4;
+        const py = Math.sin(lookAng) * 2.4;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(34, -81, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(49, -81, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(34 + px, -81 + py, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(49 + px, -81 + py, 3, 0, Math.PI * 2); ctx.fill();
+
+        // Smile
+        ctx.strokeStyle = '#7c2d12';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(42, -52, 8, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+
+        // Mango badge on crane body
+        ctx.font = '15px system-ui, sans-serif';
+        ctx.fillText('🥭', -42, -50);
+
+        // Wheels
+        [-42, 0, 44].forEach(wx => drawWheel(wx, -22, 22, crane.wheelPhase));
+
+        ctx.restore();
+      }
+
+      function drawEffects() {
+        for (const p of particles) {
+          const alpha = Math.max(0, Math.min(1, p.life / (p.maxLife * 0.6)));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'circle') {
+            ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI * 2); ctx.fill();
+          } else {
+            ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2);
+          }
+          ctx.restore();
+        }
+
+        for (const pop of popups) {
+          const alpha = Math.max(0, Math.min(1, pop.life / (pop.maxLife * 0.55)));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '900 22px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        drawBackground();
+        drawDumpTruck();
+
+        // Loose items on ground
+        for (const it of items) {
+          if (!it.heldBy && !it.inTruck) drawItem(it);
+        }
+
+        // Active vehicle
+        if (vehicleMode === 'excavator') drawExcavator();
+        else drawCrane();
+
+        // Helpful target arrow over dump truck when holding items
+        const isHolding = (vehicleMode === 'excavator' ? exc.held.length : crane.held.length) > 0;
+        if (isHolding && truck.state === 'parked') {
+          const bed = getTruckBedRect();
+          const cx = (bed.left + bed.right) * 0.5;
+          const cy = bed.top - 32 + Math.sin(time * 6) * 8;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.fillStyle = '#22c55e';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 18);
+          ctx.lineTo(-16, -2);
+          ctx.lineTo(-6, -2);
+          ctx.lineTo(-6, -18);
+          ctx.lineTo(6, -18);
+          ctx.lineTo(6, -2);
+          ctx.lineTo(16, -2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        drawEffects();
+        ctx.restore();
+      }
+
+      // Main RAF Loop
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.035, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(frame);
+      }
+
+      // Initialize!
+      resizeCanvas();
+      updateExcavatorIK();
+      spawnZoneItems(11, false);
+      updateActionButtonUI();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
